@@ -17,7 +17,7 @@ def get_alpha_vantage_data(
         raise ValueError("API key not provided or missing in .env")
 
     url = f"https://www.alphavantage.co/query?function={function}&symbol={symbol}&outputsize={outputsize}&apikey={api_key}"
-    response = requests.get(url)
+    response = requests.get(url, timeout=40)
     response.raise_for_status()
     resp_json = response.json()
 

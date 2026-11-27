@@ -26,6 +26,8 @@ services:
     command: standalone
     environment:
       PYTHONPATH: "/opt/airflow"
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+      PYTHONWARNINGS: "ignore::SyntaxWarning"
 volumes:
   postgres_data:
 

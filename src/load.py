@@ -6,10 +6,7 @@ from dotenv import load_dotenv
 from sqlalchemy import create_engine, text
 
 
-def load_to_db(
-    parquet_path: Path | str,
-    table_name: str = "daily_stock_prices",
-) -> None:
+def load_to_db(parquet_path: Path | str) -> None:
     load_dotenv()
     df = pd.read_parquet(parquet_path)
     postgres_user = os.getenv("POSTGRES_USER")
