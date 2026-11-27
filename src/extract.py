@@ -11,10 +11,10 @@ def get_alpha_vantage_data(
     symbol: str = "IBM",
     outputsize: str = "compact",
     function: str = "TIME_SERIES_DAILY",
-) -> Path:
+) -> str:
 
     if not api_key:
-        raise ValueError("Chave de API não informada ou ausente no .env")
+        raise ValueError("API key not provided or missing in .env")
 
     url = f"https://www.alphavantage.co/query?function={function}&symbol={symbol}&outputsize={outputsize}&apikey={api_key}"
     response = requests.get(url)
@@ -31,18 +31,18 @@ def get_alpha_vantage_data(
             or resp_json.get("Information")
             or resp_json.get("Note")
         )
-        raise ValueError(f"Erro na API Alpha Vantage: {msg}")
+        raise ValueError(f"Alpha Vantage API error: {msg}")
 
     BASE_DIR = Path(__file__).resolve().parent.parent
-    pasta_destino = BASE_DIR / "data" / "raw"
-    pasta_destino.mkdir(parents=True, exist_ok=True)
-    caminho_completo = pasta_destino / f"{symbol}_daily.json"
+    raw_dir = BASE_DIR / "data" / "raw"
+    raw_dir.mkdir(parents=True, exist_ok=True)
+    json_path = raw_dir / f"{symbol}_daily.json"
 
-    with open(caminho_completo, "w") as f:
+    with open(json_path, "w") as f:
         json.dump(resp_json, f, indent=2)
 
-    print(f"Dados salvos em: {caminho_completo}")
-    return caminho_completo
+    print(f"Data saved in: {json_path}")
+    return str(json_path)
 
 
 if __name__ == "__main__":

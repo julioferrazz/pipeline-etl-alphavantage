@@ -12,13 +12,13 @@ def main() -> None:
     api_key = os.getenv("ALPHA_VANTAGE_API_KEY")
 
     print("Initiating extraction... ")
-    json_file = get_alpha_vantage_data(api_key)
+    json_path = get_alpha_vantage_data(api_key)
     print("\nExtraction done!")
     print("Transforming data...")
-    df = transform_daily_stock(json_file)
+    parquet_path = transform_daily_stock(json_path)
     print("\nTransformation done!")
     print("Saving data in PostgreSQL...")
-    load_to_db(df)
+    load_to_db(parquet_path)
     print("\nData saved sucessfully!")
 
 

@@ -7,24 +7,25 @@ from sqlalchemy import create_engine, text
 
 
 def load_to_db(
-    df: pd.DataFrame,
+    parquet_path: Path | str,
     table_name: str = "daily_stock_prices",
 ) -> None:
     load_dotenv()
-    postgre_user = os.getenv("POSTGRES_USER")
-    postgre_password = os.getenv("POSTGRES_PASSWORD")
-    postgre_host = os.getenv("POSTGRES_HOST")
-    postgre_port = os.getenv("POSTGRES_PORT")
-    postgre_db = os.getenv("POSTGRES_DB")
+    df = pd.read_parquet(parquet_path)
+    postgres_user = os.getenv("POSTGRES_USER")
+    postgres_password = os.getenv("POSTGRES_PASSWORD")
+    postgres_host = os.getenv("POSTGRES_HOST")
+    postgres_port = os.getenv("POSTGRES_PORT")
+    postgres_db = os.getenv("POSTGRES_DB")
 
-    DATABASE_URL = f"postgresql+psycopg2://{postgre_user}:{postgre_password}@{postgre_host}:{postgre_port}/{postgre_db}"
+    DATABASE_URL = f"postgresql+psycopg2://{postgres_user}:{postgres_password}@{postgres_host}:{postgres_port}/{postgres_db}"
     engine = create_engine(DATABASE_URL)
     try:
         with engine.connect() as conn:
-            resultado = conn.execute(text("SELECT version();"))
+            result = conn.execute(text("SELECT version();"))
             print("Database connected! Database version:")
-            for linha in resultado:
-                print(linha[0])
+            for row in result:
+                print(row[0])
     except Exception as e:
         print(f"Error on connecting to database: {e}")
         raise
@@ -42,7 +43,7 @@ if __name__ == "__main__":
     from src.transform import transform_daily_stock
 
     BASE_DIR = Path(__file__).resolve().parent.parent
-    json_file = BASE_DIR / "data" / "raw" / "IBM_daily.json"
+    json_path = BASE_DIR / "data" / "raw" / "IBM_daily.json"
 
-    df = transform_daily_stock(json_file)
-    load_to_db(df)
+    parquet_path = transform_daily_stock(json_path)
+    load_to_db(parquet_path)

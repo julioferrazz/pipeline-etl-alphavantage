@@ -17,8 +17,15 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-    volumes: [ "./data:/app/data" ]
-
+    volumes:
+      - "./data:/opt/airflow/data"
+      - "./dags:/opt/airflow/dags"
+      - "./src:/opt/airflow/src"
+      - "./sql:/opt/airflow/sql"
+    ports: [ "8080:8080" ]
+    command: standalone
+    environment:
+      PYTHONPATH: "/opt/airflow"
 volumes:
   postgres_data:
 
